@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Billetera</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070d;
+  --s1: #0f0f1a;
+  --s2: #161625;
+  --s3: #1e1e30;
+  --accent: #6c5ce7;
+  --accent2: #a29bfe;
+  --pink: #fd79a8;
+  --green: #00cec9;
+  --green2: #55efc4;
+  --yellow: #fdcb6e;
+  --red: #e17055;
+  --text: #f5f5ff;
+  --sub: #9898bc;
+  --border: rgba(255,255,255,0.06);
+  --card-glow: rgba(108,92,231,0.12);
+  --green-glow: rgba(0,206,201,0.12);
+  --pink-glow: rgba(253,121,168,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:0;}
+
+/* ─── HEADER ─── */
+.hdr {
+  position:relative;
+  padding: 52px 22px 28px;
+  background: var(--s1);
+  overflow:hidden;
+}
+.hdr-mesh {
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 60% at 80% -10%, rgba(108,92,231,0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at -10% 80%, rgba(253,121,168,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 50% 110%, rgba(0,206,201,0.1) 0%, transparent 70%);
+}
+.hdr-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.hdr-tag{font-family:'Unbounded',sans-serif;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--sub);}
+.hdr-date{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:11px;color:var(--sub);}
+
+/* BALANCE HERO */
+.bal-hero{position:relative;z-index:1;}
+.bal-label{font-size:11px;color:var(--sub);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.bal-label::before{content:'';display:block;width:14px;height:1px;background:var(--sub);}
+.bal-num{font-family:'Unbounded',sans-serif;font-size:44px;font-weight:900;line-height:1;letter-spacing:-0.02em;display:flex;align-items:flex-start;gap:4px;}
+.bal-cur{font-size:18px;font-weight:600;margin-top:6px;opacity:0.55;}
+.bal-change{margin-top:12px;display:flex;align-items:center;gap:10px;}
+.bal-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:500;}
+.bal-pill.up{background:rgba(85,239,196,0.12);color:var(--green2);}
+.bal-pill.dn{background:rgba(225,112,85,0.12);color:var(--red);}
+
+/* CARDS ROW */
+.cards-row{display:flex;gap:10px;padding:18px 22px 0;}
+.mini-card{
+  flex:1;padding:16px;border-radius:18px;
+  border:1px solid var(--border);
+  position:relative;overflow:hidden;
+  transition:transform 0.15s;
+}
+.mini-card:active{transform:scale(0.96);}
+.mini-card.green-card{background:linear-gradient(135deg,rgba(0,206,201,0.1),rgba(85,239,196,0.05));}
+.mini-card.pink-card{background:linear-gradient(135deg,rgba(253,121,168,0.1),rgba(253,121,168,0.04));}
+.mc-glow{position:absolute;inset:0;opacity:0.7;border-radius:inherit;}
+.mini-card.green-card .mc-glow{background:radial-gradient(circle at 0% 0%,rgba(85,239,196,0.15),transparent 60%);}
+.mini-card.pink-card .mc-glow{background:radial-gradient(circle at 100% 0%,rgba(253,121,168,0.15),transparent 60%);}
+.mc-label{font-size:11px;color:var(--sub);margin-bottom:8px;position:relative;}
+.mc-val{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;position:relative;}
+.mc-val.green{color:var(--green2);}
+.mc-val.red{color:var(--red);}
+
+/* ─── TABS ─── */
+.tabs-wrap{padding:22px 22px 0;}
+.tabs{display:flex;gap:6px;background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:5px;}
+.tab-btn{
+  flex:1;padding:10px 6px;border-radius:11px;border:none;cursor:pointer;
+  font-family:'Unbounded',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.04em;
+  color:var(--sub);background:transparent;transition:all 0.25s;
+}
+.tab-btn.active{background:var(--accent);color:#fff;box-shadow:0 4px 18px rgba(108,92,231,0.45);}
+
+/* ─── PANELS ─── */
+.panel{display:none;}
+.panel.active{display:block;}
+.content-pad{padding:20px 22px 120px;}
+.sec-title{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--sub);margin-bottom:14px;}
+
+/* ─── ADD FORM ─── */
+.form-type-row{display:flex;gap:8px;margin-bottom:18px;}
+.type-btn{
+  flex:1;padding:14px 10px;border-radius:16px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;transition:all 0.2s;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.type-btn.active-expense{border-color:var(--pink);background:rgba(253,121,168,0.08);}
+.type-btn.active-income{border-color:var(--green);background:rgba(0,206,201,0.08);}
+.type-btn:active{transform:scale(0.95);}
+.tb-icon{font-size:22px;}
+.tb-label{font-family:'Unbounded',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.08em;color:var(--sub);}
+.type-btn.active-expense .tb-label{color:var(--pink);}
+.type-btn.active-income .tb-label{color:var(--green);}
+
+/* INPUT */
+.inp-group{margin-bottom:14px;}
+.inp-group label{display:block;font-size:11px;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px;}
+.inp-group input,.inp-group select{
+  width:100%;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:14px;padding:14px 16px;color:var(--text);font-size:15px;
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;
+  -webkit-appearance:none;appearance:none;
+}
+.inp-group input:focus,.inp-group select:focus{border-color:var(--accent);}
+.inp-group input::placeholder{color:var(--sub);}
+select option{background:var(--s2);}
+
+/* AMOUNT BIG */
+.amount-big-wrap{background:var(--s2);border:1.5px solid var(--border);border-radius:20px;padding:20px 20px 16px;margin-bottom:14px;text-align:center;}
+.amount-pre{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:0.08em;text-transform:uppercase;}
+.amount-big-input{
+  font-family:'Unbounded',sans-serif;font-size:38px;font-weight:800;
+  background:transparent;border:none;outline:none;color:var(--text);
+  text-align:center;width:100%;
+}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.cat-btn{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:12px 4px;border-radius:16px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;transition:all 0.15s;
+  font-size:10px;color:var(--sub);font-family:'DM Sans',sans-serif;
+}
+.cat-btn .ci{font-size:20px;}
+.cat-btn.sel{border-color:var(--accent);background:rgba(108,92,231,0.15);color:var(--text);}
+.cat-btn:active{transform:scale(0.92);}
+
+/* PAYMENT METHOD */
+.pay-section{margin-bottom:16px;}
+.pay-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pay-chip{
+  display:flex;align-items:center;gap:6px;padding:9px 14px;
+  border-radius:99px;border:1.5px solid var(--border);background:var(--s2);
+  cursor:pointer;font-size:12px;font-weight:500;color:var(--sub);
+  transition:all 0.15s;
+}
+.pay-chip:active{transform:scale(0.94);}
+.pay-chip.sel-cash{border-color:var(--yellow);background:rgba(253,203,110,0.1);color:var(--yellow);}
+.pay-chip.sel-card{border-color:var(--accent2);background:rgba(162,155,254,0.1);color:var(--accent2);}
+.pay-chip .pi{font-size:14px;}
+
+/* CARD SELECTOR DROPDOWN */
+.card-select-wrap{margin-top:10px;display:none;}
+.card-select-wrap.show{display:block;}
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.card-opt{
+  padding:12px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;transition:all 0.15s;
+  display:flex;align-items:center;gap:8px;
+}
+.card-opt:active{transform:scale(0.95);}
+.card-opt.sel{border-color:var(--accent2);background:rgba(162,155,254,0.1);}
+.card-logo{width:28px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;letter-spacing:-0.01em;}
+.card-name{font-size:12px;font-weight:500;color:var(--sub);}
+.card-opt.sel .card-name{color:var(--text);}
+
+/* DATE PICKER */
+.date-row{display:flex;gap:8px;}
+.date-chip{
+  flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;text-align:center;
+  font-size:12px;color:var(--sub);transition:all 0.15s;
+}
+.date-chip:active{transform:scale(0.95);}
+.date-chip.sel{border-color:var(--accent);background:rgba(108,92,231,0.15);color:var(--text);}
+.date-chip-custom{
+  padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--s2);color:var(--sub);font-size:12px;
+  font-family:'DM Sans',sans-serif;outline:none;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+}
+.date-chip-custom:focus{border-color:var(--accent);}
+
+/* ADD MONEY SECTION */
+.addmoney-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.am-card{
+  padding:18px;border-radius:18px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;transition:all 0.2s;
+  display:flex;flex-direction:column;gap:8px;
+}
+.am-card:active{transform:scale(0.95);}
+.am-card.cash{border-color:rgba(253,203,110,0.3);background:rgba(253,203,110,0.06);}
+.am-card.card{border-color:rgba(162,155,254,0.3);background:rgba(162,155,254,0.06);}
+.am-icon{font-size:26px;}
+.am-label{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.04em;}
+.am-card.cash .am-label{color:var(--yellow);}
+.am-card.card .am-label{color:var(--accent2);}
+.am-desc{font-size:11px;color:var(--sub);}
+
+/* SUBMIT BTN */
+.submit-btn{
+  width:100%;padding:17px;border:none;border-radius:16px;cursor:pointer;
+  font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:0.06em;transition:all 0.2s;margin-top:6px;
+}
+.submit-btn:active{transform:scale(0.97);}
+.submit-expense{background:linear-gradient(135deg,#c0392b,var(--pink));color:#fff;box-shadow:0 6px 24px rgba(253,121,168,0.35);}
+.submit-income{background:linear-gradient(135deg,#00b09b,var(--green2));color:#1a1a2e;box-shadow:0 6px 24px rgba(85,239,196,0.3);}
+
+/* ─── TRANSACTIONS ─── */
+.tx-item{
+  background:var(--s1);border:1px solid var(--border);border-radius:20px;
+  padding:15px;display:flex;align-items:center;gap:12px;
+  margin-bottom:10px;animation:slideUp 0.3s cubic-bezier(.4,0,.2,1);
+  transition:transform 0.15s;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.tx-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.tx-body{flex:1;min-width:0;}
+.tx-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+.tx-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 8px;border-radius:99px;}
+.tx-tag.cash-tag{background:rgba(253,203,110,0.1);color:var(--yellow);}
+.tx-tag.card-tag{background:rgba(162,155,254,0.1);color:var(--accent2);}
+.tx-tag.cat-tag{background:rgba(255,255,255,0.05);color:var(--sub);}
+.tx-date-tag{font-size:10px;color:var(--sub);}
+.tx-right{text-align:right;flex-shrink:0;}
+.tx-amount{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;}
+.tx-amount.inc{color:var(--green2);}
+.tx-amount.exp{color:var(--red);}
+.tx-del{background:none;border:none;color:var(--sub);font-size:16px;cursor:pointer;padding:4px;border-radius:8px;margin-top:4px;transition:color 0.15s;display:block;margin-left:auto;}
+.tx-del:active{color:var(--red);}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:52px 20px;color:var(--sub);}
+.empty-state .ei{font-size:44px;opacity:0.25;margin-bottom:14px;}
+.empty-state p{font-size:13px;}
+
+/* ─── CHART ─── */
+.chart-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:16px;}
+.chart-title{font-family:'Unbounded',sans-serif;font-size:11px;color:var(--sub);letter-spacing:0.1em;margin-bottom:18px;}
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:110px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar-pct{font-size:10px;color:var(--sub);font-weight:600;}
+.bar-fill{width:100%;border-radius:8px 8px 3px 3px;min-height:6px;transition:height 0.6s cubic-bezier(.4,0,.2,1);}
+.bar-lbl{font-size:12px;}
+
+/* ─── BOTTOM NAV ─── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(10,10,18,0.88);backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:flex;padding:10px 16px 26px;gap:4px;z-index:100;
+}
+.bnav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;color:var(--sub);font-size:9px;
+  font-family:'Unbounded',sans-serif;font-weight:600;letter-spacing:0.04em;
+  padding:10px 6px;border-radius:14px;transition:all 0.2s;text-transform:uppercase;
+}
+.bnav-btn .ni{font-size:20px;margin-bottom:1px;}
+.bnav-btn.active{color:var(--accent2);background:rgba(162,155,254,0.08);}
+
+/* TOAST */
+.toast{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);
+  background:var(--s2);border:1px solid var(--border);border-radius:16px;
+  padding:12px 22px;font-size:13px;font-weight:500;z-index:999;
+  transition:transform 0.35s cubic-bezier(.4,0,.2,1);white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* MODAL OVERLAY */
+.modal-bg{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(8px);z-index:200;align-items:flex-end;
+}
+.modal-bg.open{display:flex;}
+.modal{
+  width:100%;background:var(--s1);border-radius:28px 28px 0 0;
+  border-top:1px solid var(--border);padding:24px 22px 44px;
+  animation:slideUp 0.3s cubic-bezier(.4,0,.2,1);
+}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 20px;}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:18px;}
+
+/* FILTER CHIPS */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-chip{
+  padding:7px 14px;border-radius:99px;border:1.5px solid var(--border);
+  background:var(--s2);font-size:11px;color:var(--sub);cursor:pointer;transition:all 0.15s;
+}
+.filter-chip.active{border-color:var(--accent);background:rgba(108,92,231,0.15);color:var(--text);}
+
+/* DIVIDER LABEL */
+.divider-lbl{font-size:11px;color:var(--sub);padding:6px 0 10px;letter-spacing:0.06em;}
+
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">✅ Listo</div>
+
+<!-- ════════ PANEL HOME ════════ -->
+<div id="panel-home" class="panel active">
+  <div class="hdr">
+    <div class="hdr-mesh"></div>
+    <div class="hdr-top">
+      <span class="hdr-tag">Mi billetera</span>
+      <span class="hdr-date" id="hdr-date"></span>
+    </div>
+    <div class="bal-hero">
+      <div class="bal-label">Saldo total</div>
+      <div class="bal-num">
+        <span class="bal-cur">$</span>
+        <span id="bal-main">0</span>
+      </div>
+      <div class="bal-change">
+        <span class="bal-pill up" id="inc-pill">↑ $0 ingresos</span>
+        <span class="bal-pill dn" id="exp-pill">↓ $0 gastos</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <div class="mini-card green-card">
+      <div class="mc-glow"></div>
+      <div class="mc-label">Efectivo</div>
+      <div class="mc-val green" id="cash-bal">$0</div>
+    </div>
+    <div class="mini-card pink-card">
+      <div class="mc-glow"></div>
+      <div class="mc-label">Tarjetas</div>
+      <div class="mc-val red" id="card-bal">$0</div>
+    </div>
+  </div>
+
+  <div style="padding:22px 22px 0;">
+    <div class="sec-title">Últimos movimientos</div>
+    <div id="tx-home"></div>
+  </div>
+
+  <div style="height:100px;"></div>
+</div>
+
+<!-- ════════ PANEL AGREGAR ════════ -->
+<div id="panel-add" class="panel">
+  <div style="padding:52px 22px 0;">
+    <div class="sec-title">Nuevo movimiento</div>
+
+    <!-- TIPO -->
+    <div class="form-type-row">
+      <div class="type-btn active-expense" id="tbtn-expense" onclick="setType('expense')">
+        <span class="tb-icon">💸</span>
+        <span class="tb-label">Gasto</span>
+      </div>
+      <div class="type-btn" id="tbtn-income" onclick="setType('income')">
+        <span class="tb-icon">💰</span>
+        <span class="tb-label">Ingreso</span>
+      </div>
+    </div>
+
+    <!-- MONTO -->
+    <div class="amount-big-wrap">
+      <div class="amount-pre">¿Cuánto?</div>
+      <input class="amount-big-input" type="number" id="tx-amount" placeholder="0" inputmode="decimal" min="0">
+    </div>
+
+    <!-- DESCRIPCIÓN -->
+    <div class="inp-group">
+      <label>Descripción</label>
+      <input type="text" id="tx-desc" placeholder="Ej: Almuerzo, Netflix, Bencina..." maxlength="40">
+    </div>
+
+    <!-- FECHA -->
+    <div class="inp-group">
+      <label>¿Cuándo fue?</label>
+      <div class="date-row" id="date-row">
+        <div class="date-chip sel" data-d="today" onclick="selectDate(this,'today')">Hoy</div>
+        <div class="date-chip" data-d="yesterday" onclick="selectDate(this,'yesterday')">Ayer</div>
+        <input type="date" class="date-chip-custom" id="custom-date" onchange="selectCustomDate(this)">
+      </div>
+    </div>
+
+    <!-- CATEGORÍA (solo gastos) -->
+    <div id="cat-wrap">
+      <div class="inp-group" style="margin-bottom:10px;"><label>Categoría</label></div>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+
+    <!-- MÉTODO DE PAGO -->
+    <div class="pay-section">
+      <div class="inp-group" style="margin-bottom:10px;"><label>¿Cómo pagaste?</label></div>
+      <div class="pay-row">
+        <div class="pay-chip" id="pay-cash" onclick="setPayMethod('cash')">
+          <span class="pi">💵</span> Efectivo
+        </div>
+        <div class="pay-chip" id="pay-card" onclick="setPayMethod('card')">
+          <span class="pi">💳</span> Tarjeta
+        </div>
+      </div>
+
+      <!-- SELECTOR DE TARJETA -->
+      <div class="card-select-wrap" id="card-select-wrap">
+        <div style="font-size:11px;color:var(--sub);margin:12px 0 8px;letter-spacing:0.06em;text-transform:uppercase;">Selecciona la tarjeta</div>
+        <div class="cards-grid" id="cards-grid"></div>
+      </div>
+    </div>
+
+    <button class="submit-btn submit-expense" id="submit-btn" onclick="addTransaction()">
+      + REGISTRAR GASTO
+    </button>
+  </div>
+  <div style="height:120px;"></div>
+</div>
+
+<!-- ════════ PANEL HISTORIAL ════════ -->
+<div id="panel-history" class="panel">
+  <div style="padding:52px 22px 0;">
+    <div class="sec-title">Historial</div>
+    <div class="filter-row" id="filter-row">
+      <div class="filter-chip active" data-f="all" onclick="setFilter(this,'all')">Todos</div>
+      <div class="filter-chip" data-f="expense" onclick="setFilter(this,'expense')">Gastos</div>
+      <div class="filter-chip" data-f="income" onclick="setFilter(this,'income')">Ingresos</div>
+      <div class="filter-chip" data-f="cash" onclick="setFilter(this,'cash')">Efectivo</div>
+      <div class="filter-chip" data-f="card" onclick="setFilter(this,'card')">Tarjeta</div>
+    </div>
+    <div id="tx-history"></div>
+  </div>
+  <div style="height:120px;"></div>
+</div>
+
+<!-- ════════ PANEL RESUMEN ════════ -->
+<div id="panel-chart" class="panel">
+  <div style="padding:52px 22px 0;">
+    <div class="sec-title">Resumen</div>
+
+    <!-- STATS GRID -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" id="summary-stats"></div>
+
+    <div class="chart-card">
+      <div class="chart-title">GASTOS POR CATEGORÍA</div>
+      <div class="bar-chart" id="bar-chart"></div>
+    </div>
+    <div id="cat-list"></div>
+  </div>
+  <div style="height:120px;"></div>
+</div>
+
+<!-- ════════ BOTTOM NAV ════════ -->
+<div class="bnav">
+  <button class="bnav-btn active" id="nav-home" onclick="switchPanel('home')">
+    <svg class="ni" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v9a1 1 0 001 1h4v-4h4v4h4a1 1 0 001-1v-9"/></svg>
+    Inicio
+  </button>
+  <button class="bnav-btn" id="nav-add" onclick="switchPanel('add')">
+    <svg class="ni" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Agregar
+  </button>
+  <button class="bnav-btn" id="nav-history" onclick="switchPanel('history')">
+    <svg class="ni" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+    Historial
+  </button>
+  <button class="bnav-btn" id="nav-chart" onclick="switchPanel('chart')">
+    <svg class="ni" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+    Resumen
+  </button>
+</div>
+
+<script>
+// ══════════════ DATA ══════════════
+const CATS = [
+  {id:'food',     em:'🍔', label:'Comida'},
+  {id:'trans',    em:'🚗', label:'Transporte'},
+  {id:'entertain',em:'🎬', label:'Ocio'},
+  {id:'health',   em:'❤️', label:'Salud'},
+  {id:'shop',     em:'🛍️', label:'Compras'},
+  {id:'bills',    em:'💡', label:'Cuentas'},
+  {id:'travel',   em:'✈️', label:'Viaje'},
+  {id:'other',    em:'📦', label:'Otro'},
+];
+
+const STORES = [
+  {id:'ml',     name:'Mercado Libre', color:'#FFE600', textColor:'#1a1a1a', em:'🛒'},
+  {id:'ripley', name:'Ripley',        color:'#8B1C5E', textColor:'#fff',    em:'🏬'},
+  {id:'falabella',name:'Falabella',   color:'#008000', textColor:'#fff',    em:'🏪'},
+  {id:'lider',  name:'Lider',         color:'#0052CC', textColor:'#fff',    em:'🛍️'},
+  {id:'copec',  name:'Copec',         color:'#E30613', textColor:'#fff',    em:'⛽'},
+  {id:'uber',   name:'Uber',          color:'#000000', textColor:'#fff',    em:'🚗'},
+  {id:'amazon', name:'Amazon',        color:'#FF9900', textColor:'#1a1a1a', em:'📦'},
+  {id:'other',  name:'Otra',          color:'#4a4a6a', textColor:'#fff',    em:'💳'},
+];
+
+const INCOME_SOURCES = [
+  {id:'salary',  name:'Sueldo',     em:'💼'},
+  {id:'freelance',name:'Freelance', em:'💻'},
+  {id:'transfer',name:'Transferencia',em:'📲'},
+  {id:'atm',     name:'Cajero',     em:'🏧'},
+  {id:'other',   name:'Otro',       em:'💰'},
+];
+
+let state = JSON.parse(localStorage.getItem('bwallet_v2') || 'null') || {
+  txs: [],
+  selCat: 'food',
+  txType: 'expense',
+  payMethod: null,
+  selCard: null,
+  dateMode: 'today',
+};
+let histFilter = 'all';
+
+function save() { localStorage.setItem('bwallet_v2', JSON.stringify(state)); }
+
+// ══════════════ DATE ══════════════
+function getDateStr(mode, customVal) {
+  const d = new Date();
+  if (mode === 'yesterday') { d.setDate(d.getDate()-1); }
+  if (mode === 'custom' && customVal) {
+    const [y,m,dy] = customVal.split('-').map(Number);
+    return new Date(y,m-1,dy).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+  }
+  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+}
+
+document.getElementById('hdr-date').textContent = new Date().toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'});
+
+// ══════════════ RENDER CAT GRID ══════════════
+function renderCatGrid() {
+  document.getElementById('cat-grid').innerHTML = CATS.map(c =>
+    `<div class="cat-btn ${state.selCat===c.id?'sel':''}" onclick="selCat('${c.id}')">
+      <span class="ci">${c.em}</span>${c.label}
+    </div>`).join('');
+}
+function selCat(id) { state.selCat=id; renderCatGrid(); }
+
+// ══════════════ CARDS GRID ══════════════
+function renderCardsGrid() {
+  const isIncome = state.txType === 'income';
+  const items = isIncome ? INCOME_SOURCES : STORES;
+  document.getElementById('cards-grid').innerHTML = items.map(s =>
+    `<div class="card-opt ${state.selCard===s.id?'sel':''}" onclick="selCardOpt('${s.id}')">
+      ${isIncome
+        ? `<span style="font-size:18px">${s.em}</span>`
+        : `<div class="card-logo" style="background:${s.color};color:${s.textColor}">${s.name.substring(0,2).toUpperCase()}</div>`
+      }
+      <span class="card-name">${s.name}</span>
+    </div>`).join('');
+}
+function selCardOpt(id) { state.selCard=id; renderCardsGrid(); }
+
+// ══════════════ TYPE / METHOD ══════════════
+function setType(type) {
+  state.txType = type;
+  state.payMethod = null;
+  state.selCard = null;
+  document.getElementById('tbtn-expense').className = 'type-btn' + (type==='expense'?' active-expense':'');
+  document.getElementById('tbtn-income').className  = 'type-btn' + (type==='income'?' active-income':'');
+  document.getElementById('cat-wrap').style.display = type==='expense'?'block':'none';
+  document.getElementById('card-select-wrap').classList.remove('show');
+  document.getElementById('pay-cash').classList.remove('sel-cash','sel-card');
+  document.getElementById('pay-card').classList.remove('sel-cash','sel-card');
+
+  // Update pay label
+  document.querySelector('#pay-card').innerHTML = type==='income'
+    ? '<span class="pi">📲</span> Transferencia'
+    : '<span class="pi">💳</span> Tarjeta';
+
+  // Update submit btn
+  const btn = document.getElementById('submit-btn');
+  if(type==='expense'){
+    btn.className='submit-btn submit-expense';btn.textContent='+ REGISTRAR GASTO';
+  } else {
+    btn.className='submit-btn submit-income';btn.textContent='+ REGISTRAR INGRESO';
+  }
+  renderCatGrid();
+}
+
+function setPayMethod(m) {
+  state.payMethod = m;
+  state.selCard = null;
+  document.getElementById('pay-cash').className = 'pay-chip' + (m==='cash'?' sel-cash':'');
+  document.getElementById('pay-card').className = 'pay-chip' + (m==='card'?' sel-card':'');
+  const show = m==='card';
+  document.getElementById('card-select-wrap').classList.toggle('show', show);
+  if(show) renderCardsGrid();
+}
+
+// ══════════════ DATE SELECT ══════════════
+function selectDate(el, mode) {
+  state.dateMode = mode;
+  document.querySelectorAll('.date-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('custom-date').value='';
+}
+function selectCustomDate(inp) {
+  state.dateMode = 'custom';
+  state.customDate = inp.value;
+  document.querySelectorAll('.date-chip').forEach(c=>c.classList.remove('sel'));
+}
+
+// ══════════════ ADD TX ══════════════
+function addTransaction() {
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const desc   = document.getElementById('tx-desc').value.trim();
+  if (!amount || amount <= 0) { showToast('⚠️ Ingresa un monto'); return; }
+  if (!state.payMethod)       { showToast('⚠️ Elige efectivo o tarjeta'); return; }
+
+  const cat = CATS.find(c=>c.id===state.selCat) || CATS[7];
+  const dateStr = getDateStr(state.dateMode, state.customDate);
+  const cardObj = state.selCard
+    ? (state.txType==='income'?INCOME_SOURCES:STORES).find(s=>s.id===state.selCard)
+    : null;
+
+  const tx = {
+    id: Date.now().toString(),
+    type: state.txType,
+    amount,
+    desc: desc || (state.txType==='income' ? 'Ingreso' : cat.label),
+    cat: state.txType==='expense' ? state.selCat : 'income',
+    catLabel: state.txType==='expense' ? cat.label : 'Ingreso',
+    catEm: state.txType==='expense' ? cat.em : '💰',
+    payMethod: state.payMethod,
+    cardId: state.selCard,
+    cardName: cardObj?.name || null,
+    date: dateStr,
+  };
+
+  state.txs.push(tx);
+  save();
+
+  // reset
+  document.getElementById('tx-amount').value='';
+  document.getElementById('tx-desc').value='';
+  state.payMethod=null;
+  state.selCard=null;
+  state.dateMode='today';
+  document.querySelectorAll('.date-chip').forEach((c,i)=>{c.classList.toggle('sel',i===0);});
+  document.getElementById('pay-cash').className='pay-chip';
+  document.getElementById('pay-card').className='pay-chip';
+  document.getElementById('card-select-wrap').classList.remove('show');
+
+  showToast(tx.type==='expense'?'💸 Gasto registrado':'💰 Ingreso registrado');
+  renderAll();
+  switchPanel('home');
+}
+
+// ══════════════ DELETE ══════════════
+function delTx(id) {
+  state.txs = state.txs.filter(t=>t.id!==id);
+  save(); renderAll(); showToast('🗑️ Eliminado');
+}
+
+// ══════════════ FORMAT ══════════════
+function fmt(n) {
+  return '$' + Math.abs(n).toLocaleString('es-CL',{maximumFractionDigits:0});
+}
+
+// ══════════════ RENDER ALL ══════════════
+function renderAll() {
+  const txs = state.txs;
+  let totalInc=0, totalExp=0, cashBal=0, cardBal=0;
+  txs.forEach(t => {
+    if(t.type==='income'){
+      totalInc+=t.amount;
+      if(t.payMethod==='cash') cashBal+=t.amount;
+      else cardBal+=t.amount;
+    } else {
+      totalExp+=t.amount;
+      if(t.payMethod==='cash') cashBal-=t.amount;
+      else cardBal-=t.amount;
+    }
+  });
+  const bal = totalInc - totalExp;
+
+  document.getElementById('bal-main').textContent = bal.toLocaleString('es-CL',{maximumFractionDigits:0});
+  document.getElementById('inc-pill').textContent = '↑ ' + fmt(totalInc) + ' ingresos';
+  document.getElementById('exp-pill').textContent = '↓ ' + fmt(totalExp) + ' gastos';
+  document.getElementById('cash-bal').textContent = fmt(cashBal);
+  document.getElementById('card-bal').textContent = fmt(cardBal);
+
+  // color balance
+  document.getElementById('bal-main').style.color = bal < 0 ? 'var(--red)' : 'var(--text)';
+
+  renderTxList('tx-home', [...txs].reverse().slice(0,6));
+  renderTxList('tx-history', getFiltered());
+  renderChart(txs, totalExp);
+  renderSummaryStats(totalInc, totalExp, cashBal, cardBal);
+}
+
+function getFiltered() {
+  let list = [...state.txs].reverse();
+  if (histFilter==='expense') list=list.filter(t=>t.type==='expense');
+  else if (histFilter==='income') list=list.filter(t=>t.type==='income');
+  else if (histFilter==='cash') list=list.filter(t=>t.payMethod==='cash');
+  else if (histFilter==='card') list=list.filter(t=>t.payMethod==='card');
+  return list;
+}
+
+function renderTxList(id, txs) {
+  const el = document.getElementById(id);
+  if(!txs.length){
+    el.innerHTML='<div class="empty-state"><div class="ei">🧾</div><p>Sin movimientos aún</p></div>';
+    return;
+  }
+  el.innerHTML = txs.map(t => {
+    const isInc = t.type==='income';
+    const bgColor = isInc ? 'rgba(85,239,196,0.12)' : 'rgba(253,121,168,0.1)';
+    const payTag = t.payMethod==='cash'
+      ? `<span class="tx-tag cash-tag">💵 Efectivo</span>`
+      : `<span class="tx-tag card-tag">💳 ${t.cardName||'Tarjeta'}</span>`;
+    const catTag = !isInc ? `<span class="tx-tag cat-tag">${t.catEm} ${t.catLabel}</span>` : '';
+    return `<div class="tx-item">
+      <div class="tx-ico" style="background:${bgColor}">${t.catEm}</div>
+      <div class="tx-body">
+        <div class="tx-name">${t.desc}</div>
+        <div class="tx-meta">
+          ${catTag}
+          ${payTag}
+          <span class="tx-date-tag">📅 ${t.date}</span>
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount ${isInc?'inc':'exp'}">${isInc?'+':'-'}${fmt(t.amount)}</div>
+        <button class="tx-del" onclick="delTx('${t.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderChart(txs, totalExp) {
+  const catMap = {};
+  txs.filter(t=>t.type==='expense').forEach(t=>{
+    catMap[t.cat] = (catMap[t.cat]||0)+t.amount;
+  });
+  const sorted = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = sorted[0]?.[1]||1;
+  const bar = document.getElementById('bar-chart');
+  const lst = document.getElementById('cat-list');
+
+  if(!sorted.length){
+    bar.innerHTML='<div style="color:var(--sub);font-size:12px;width:100%;text-align:center;">Sin gastos</div>';
+    lst.innerHTML='';
+    return;
+  }
+
+  const colors = ['#6c5ce7','#a29bfe','#fd79a8','#fdcb6e','#00cec9','#55efc4'];
+  bar.innerHTML = sorted.map(([catId,val],i)=>{
+    const cat = CATS.find(c=>c.id===catId)||{em:'📦',label:'Otro'};
+    const h = Math.max(8, Math.round((val/max)*95));
+    const pct = totalExp>0?Math.round(val/totalExp*100):0;
+    return `<div class="bar-col">
+      <div class="bar-pct">${pct}%</div>
+      <div class="bar-fill" style="height:${h}px;background:${colors[i]||'#6c5ce7'}"></div>
+      <div class="bar-lbl">${cat.em}</div>
+    </div>`;
+  }).join('');
+
+  lst.innerHTML = sorted.map(([catId,val],i)=>{
+    const cat = CATS.find(c=>c.id===catId)||{em:'📦',label:'Otro'};
+    const pct = totalExp>0?Math.round(val/totalExp*100):0;
+    return `<div style="background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:22px">${cat.em}</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500;margin-bottom:6px">${cat.label}</div>
+        <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${colors[i]||'#6c5ce7'};border-radius:99px;transition:width 0.6s"></div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:Unbounded,sans-serif;font-size:13px;font-weight:700;color:var(--red)">${fmt(val)}</div>
+        <div style="font-size:10px;color:var(--sub)">${pct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSummaryStats(inc, exp, cash, card) {
+  const el = document.getElementById('summary-stats');
+  const items = [
+    {label:'Ingresos totales', val:fmt(inc), color:'var(--green2)', em:'💰'},
+    {label:'Gastos totales',   val:fmt(exp), color:'var(--red)',    em:'💸'},
+    {label:'Saldo efectivo',   val:fmt(cash),color:'var(--yellow)', em:'💵'},
+    {label:'Saldo tarjetas',   val:fmt(Math.max(0,card)),color:'var(--accent2)',em:'💳'},
+  ];
+  el.innerHTML = items.map(s=>`
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:16px;">
+      <div style="font-size:20px;margin-bottom:8px">${s.em}</div>
+      <div style="font-family:Unbounded,sans-serif;font-size:18px;font-weight:700;color:${s.color}">${s.val}</div>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px">${s.label}</div>
+    </div>`).join('');
+}
+
+// ══════════════ FILTER ══════════════
+function setFilter(el, f) {
+  histFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderTxList('tx-history', getFiltered());
+}
+
+// ══════════════ NAV ══════════════
+function switchPanel(name) {
+  ['home','add','history','chart'].forEach(p=>{
+    document.getElementById('panel-'+p).classList.toggle('active', p===name);
+    document.getElementById('nav-'+p).classList.toggle('active', p===name);
+  });
+  if(name==='add') { renderCatGrid(); setType(state.txType); }
+  if(name==='history') renderTxList('tx-history', getFiltered());
+}
+
+// ══════════════ TOAST ══════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// ══════════════ INIT ══════════════
+renderCatGrid();
+setType('expense');
+renderAll();
+</script>
+</body>
+</html>
